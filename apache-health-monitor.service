@@ -1,0 +1,40 @@
+[Unit]
+Description=Apache Health Monitor
+Documentation=man:apache2(8)
+After=network-online.target apache2.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+ExecStart=/usr/local/bin/apache-health-monitor.sh
+ExecStop=/bin/kill -TERM $MAINPID
+ExecReload=/bin/kill -HUP $MAINPID
+
+# Restart policy
+Restart=on-failure
+RestartSec=10
+StartLimitInterval=300
+StartLimitBurst=5
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=apache-health-monitor
+
+# Resource limits
+TimeoutStartSec=30
+TimeoutStopSec=30
+
+# Process settings
+KillMode=process
+KillSignal=SIGTERM
+
+# Security hardening (optional)
+NoNewPrivileges=false
+PrivateTmp=false
+ProtectSystem=no
+ProtectHome=no
+
+[Install]
+WantedBy=multi-user.target
